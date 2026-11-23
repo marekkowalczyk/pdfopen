@@ -1,6 +1,12 @@
 # After Action Review
 
-## 2026-11-23 — Initial scaffold
+## 2026-11-24 — Initial scaffold + close
 
-- Created `pdfopen` as a pdftools sibling: open PDFs in PDF Expert only.
-- Vendored `lib/pdftools-globs.sh` for suite-wide quoted-glob / PDF-only semantics.
+**What went well:**
+- Public repo + `pdfopen` CLI shipped; bats with mock `open` cover globs/PDF-only.
+
+**What didn't go well:**
+- Live smoke used invalid PDF stubs; PDF Expert reported corruption (expected for stubs).
+
+**What we'll do differently:**
+- Live smoke only with valid PDFs (or future suite `pdfblank`).
