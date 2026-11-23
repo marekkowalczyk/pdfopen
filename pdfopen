@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# pdfopen — open PDF files in PDF Expert (macOS).
+# Part of the pdftools suite. See CONVENTIONS.md in the suite repo.
+
+VERSION="1.0.0"
+TOOL_NAME="pdfopen"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/pdftools-globs.sh
+source "$SCRIPT_DIR/lib/pdftools-globs.sh"
+
+PDF_EXPERT_APP="PDF Expert"
+
+usage() {
+  cat << EOF
+Usage: ${0##*/} [OPTIONS] [--] [FILE_OR_PATTERN... | . | --all]
+Open PDF files in PDF Expert.
+
+Only paths ending in .pdf or .PDF are opened. Quoted globs are expanded
+(including ** for recursion). . / --all opens all PDFs in the current
+directory (non-recursive).
+
+Options:
+  -a, --all        Open all *.pdf / *.PDF files in the current directory
+  -v, --verbose    Report each file as it's opened (default: silent on success)
+  -q, --quiet      Suppress all non-error output, overriding --verbose
+  -h, --help       Display this help and exit
+  --version        Print version and exit
+
+Passing . is equivalent to --all.
+EOF
+  exit 0
+}
+
+verbose=false
+quiet=false
+exit_status=0
+files=()
+all=false
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help)    usage ;;
+    --version)
+      echo "pdfopen $VERSION"
+      if [ -d "/Applications/PDF Expert.app" ] || \
+         [ -d "$HOME/Applications/PDF Expert.app" ]; then
+        echo "PDF Expert: installed"
+      else
+        echo "PDF Expert: not found" >&2
+      fi
+      exit 0 ;;
+    -v|--verbose) verbose=true; shift ;;
+    -q|--quiet)   quiet=true; shift ;;
+    -a|--all|.)   all=true; shift ;;
+    --)           shift; files+=("$@"); break ;;
+    -*)           echo "pdfopen: unknown option '$1'" >&2; exit 1 ;;
+    *)            files+=("$1"); shift ;;
+  esac
+done
+
+vlog() { [ "$verbose" = true ] && [ "$quiet" = false ] && echo "$@"; }
+
+if [ "$all" = true ] && [ "${#files[@]}" -gt 0 ]; then
+  echo "pdfopen: cannot combine --all with explicit filenames" >&2
+  exit 1
+fi
+
+if [ "$all" = true ]; then
+  # Cwd-only; nullglob so missing *.PDF does not become a literal / empty-pattern failure.
+  shopt -s nullglob
+  files=(*.pdf *.PDF)
+  shopt -u nullglob
+  if [ "${#files[@]}" -eq 0 ]; then
+    echo "pdfopen: no PDF files found in current directory" >&2
+    exit 1
+  fi
+fi
+
+if [ "${#files[@]}" -eq 0 ]; then
+  echo "pdfopen: no files specified" >&2
+  exit 1
+fi
+
+pdftools_expand_args files || exit_status=1
+
+if [ "${#files[@]}" -eq 0 ]; then
+  echo "pdfopen: no PDF files to open" >&2
+  exit 1
+fi
+
+# Prefer a real open binary; tests prepend a mock on PATH.
+if ! command -v open >/dev/null 2>&1; then
+  echo "pdfopen: open: command not found" >&2
+  exit 1
+fi
+
+if [ ! -d "/Applications/PDF Expert.app" ] && \
+   [ ! -d "$HOME/Applications/PDF Expert.app" ]; then
+  # Still try open -a; mock environments may skip the app check via PDFOPEN_SKIP_APP_CHECK
+  if [ "${PDFOPEN_SKIP_APP_CHECK:-}" != "1" ]; then
+    echo "pdfopen: PDF Expert not found" >&2
+    exit 1
+  fi
+fi
+
+for f in "${files[@]}"; do
+  vlog "pdfopen: opening $f"
+done
+
+if ! open -a "$PDF_EXPERT_APP" -- "${files[@]}"; then
+  echo "pdfopen: failed to open files in PDF Expert" >&2
+  exit 1
+fi
+
+exit "$exit_status"
