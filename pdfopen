@@ -4,7 +4,8 @@
 
 VERSION="1.0.0"
 TOOL_NAME="pdfopen"
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# Resolve /usr/local/bin symlink so vendored lib/ is found in the tool repo.
+SCRIPT_DIR="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=lib/pdftools-globs.sh
 source "$SCRIPT_DIR/lib/pdftools-globs.sh"
 
