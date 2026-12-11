@@ -24,7 +24,7 @@ Only paths ending in `.pdf` or `.PDF` are opened. Other extensions are skipped w
 | `.` or `-a` | `--all` | Open all `*.pdf` / `*.PDF` in current directory |
 | `-v` | `--verbose` | Report each file as it's opened (default: silent on success) |
 | `-q` | `--quiet` | Suppress all non-error output, overriding `-v` |
-| | `--version` | Print version and PDF Expert availability, then exit |
+| `-V` | `--version` | Print version and PDF Expert availability, then exit |
 | `-h` | `--help` | Print help and exit |
 | `--` | | End of options; treat remaining args as filenames |
 

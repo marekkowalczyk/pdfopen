@@ -25,7 +25,7 @@ Options:
   -v, --verbose    Report each file as it's opened (default: silent on success)
   -q, --quiet      Suppress all non-error output, overriding --verbose
   -h, --help       Display this help and exit
-  --version        Print version and exit
+  -V, --version    Print version and exit
 
 Passing . is equivalent to --all.
 EOF
@@ -41,7 +41,7 @@ all=false
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help)    usage ;;
-    --version)
+    -V|--version)
       echo "pdfopen $VERSION"
       if [ -d "/Applications/PDF Expert.app" ] || \
          [ -d "$HOME/Applications/PDF Expert.app" ]; then

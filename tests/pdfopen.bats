@@ -42,6 +42,12 @@ setup() {
     [[ "$output" == *"pdfopen 1.0.0"* ]]
 }
 
+@test "-V is alias for --version" {
+    run "$SCRIPT" -V
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == *"pdfopen 1.0.0"* ]]
+}
+
 @test "opens a single PDF" {
     make_pdf a.pdf
     run "$SCRIPT" a.pdf
