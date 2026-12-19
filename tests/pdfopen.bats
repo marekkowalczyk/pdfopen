@@ -39,13 +39,13 @@ setup() {
 @test "--version prints name and version" {
     run "$SCRIPT" --version
     [[ "$status" -eq 0 ]]
-    [[ "$output" == *"pdfopen 1.0.0"* ]]
+    [[ "$output" == *"pdfopen 1.0.1"* ]]
 }
 
 @test "-V is alias for --version" {
     run "$SCRIPT" -V
     [[ "$status" -eq 0 ]]
-    [[ "$output" == *"pdfopen 1.0.0"* ]]
+    [[ "$output" == *"pdfopen 1.0.1"* ]]
 }
 
 @test "opens a single PDF" {
