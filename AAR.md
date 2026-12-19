@@ -1,5 +1,18 @@
 # After Action Review
 
+## 2026-12-19 — v1.0.1 release
+
+**What went well:**
+- Helper-only Phase 2 merged, `VERSION` bumped to `1.0.1`, tagged, and pinned in `pdftools` `v1.1.5`. bats 19 (1 skip).
+
+**What didn't go well:**
+- Helper-only repos are easy to leave unpublished after a suite sync.
+
+**What we'll do differently:**
+- After a helper sync, merge, patch-bump, and pin helper-only tools in the same BOM sitting as the behavior tools.
+
+---
+
 ## 2026-12-18 — Vendored glob helper sync
 
 **What went well:**
